@@ -41,6 +41,8 @@ const userRouter = require("./routes/user.js");
 const MONGO_URL = "mongodb://127.0.0.1:27017/wanderlust";
 const dbUrl = process.env.ATLASDB_URL || MONGO_URL;
 const sessionSecret = process.env.SECRET;
+const PORT = Number(process.env.PORT) || 8080;
+const HOST = "0.0.0.0";
 
 async function connectDB() {
     const url = process.env.NODE_ENV === "production" ? dbUrl : MONGO_URL;
@@ -141,8 +143,8 @@ async function startServer() {
         await connectDB();
         console.log("connected to DB");
         configureApp();
-        app.listen(8080, () => {
-            console.log(`server is listening to port ${8080}`);
+        app.listen(PORT, HOST, () => {
+            console.log(`server is listening on ${HOST}:${PORT}`);
         });
     } catch (err) {
         console.error("Failed to connect to DB");
