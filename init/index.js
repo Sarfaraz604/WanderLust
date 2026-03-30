@@ -2,6 +2,7 @@ require("dotenv").config();
 const mongoose = require("mongoose");
 const initData = require("./data.js");
 const Listing = require("../models/listing.js");
+const User = require("../models/user.js");
 
 const defaultLocalDbUrl = "mongodb://127.0.0.1:27017/wanderlust";
 const seedDbUrl = process.env.SEED_DB_URL || defaultLocalDbUrl;
@@ -26,10 +27,27 @@ async function main() {
 }
 
 const initDB = async () => {
-  await Listing.deleteMany({});
-  initData.data = initData.data.map((obj) => ({...obj, owner: "6756eb34fd1d8b85e449e576"}));
-  await Listing.insertMany(initData.data);
-  console.log("data was initialized");
+  try {
+    // Delete existing data
+    await Listing.deleteMany({});
+    await User.deleteMany({});
+
+    // Create a default user
+    const user = new User({
+      email: "demo@email.com",
+      username: "demouser"
+    });
+    
+    const registeredUser = await User.register(user, "password123");
+    console.log("User created:", registeredUser._id);
+
+    // Seed listings with the created user's ID
+    initData.data = initData.data.map((obj) => ({...obj, owner: registeredUser._id}));
+    await Listing.insertMany(initData.data);
+    console.log("data was initialized");
+  } catch (err) {
+    console.error("Error during initialization:", err);
+  }
 };
 
 initDB();

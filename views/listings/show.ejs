@@ -17,7 +17,7 @@
             <img src="<%=listing.image.url%>" class="card-img-top show-img" alt="Listing_image">
             <div class="card-body">
                 <p class="card-text">
-                    Owned By <i><%= listing.owner.username %></i>
+                    Owned By <i><%= listing.owner ? listing.owner.username : "Unknown" %></i>
                 </p>
                 <p class="card-text">
                     <%=listing.description%> 
